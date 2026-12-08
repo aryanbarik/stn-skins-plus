@@ -4,6 +4,8 @@
 // @version      2.1.1
 // @description  marketplace buttons for skins :p
 // @author       eeek
+// @updateURL    https://raw.githubusercontent.com/aryanbarik/stn-skins-plus/main/stn-skins-plus.user.js
+// @downloadURL  https://raw.githubusercontent.com/aryanbarik/stn-skins-plus/main/stn-skins-plus.user.js
 // @match        https://stntrading.eu/item/tf2/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=stntrading.eu
 // @grant        GM_getValue
