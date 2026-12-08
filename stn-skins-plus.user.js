@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         STN skins+
 // @namespace    eeek
-// @version      2.1.2
-// @description  marketplace buttons for skins :p
+// @version      2.2.0
+// @description  Marketplace buttons for TF2 skins and unusuals
 // @author       eeek
 // @updateURL    https://raw.githubusercontent.com/aryanbarik/stn-skins-plus/main/stn-skins-plus.user.js
 // @downloadURL  https://raw.githubusercontent.com/aryanbarik/stn-skins-plus/main/stn-skins-plus.user.js
@@ -12,6 +12,7 @@
 // @grant        GM_setValue
 // @grant        GM_xmlhttpRequest
 // @grant        GM_addStyle
+// @connect      schema.autobot.tf
 // ==/UserScript==
 
 const wears = {
@@ -23,6 +24,22 @@ const wears = {
 }
 
 class ApiService {
+    static async getMarketplaceSkuFromName(itemName) {
+        // STN places "Unusual" before the effect; the schema expects the effect alone.
+        const schemaName = itemName.replace(/\bUnusual\s+/, '');
+        return new Promise(resolve => GM_xmlhttpRequest({
+            method: 'GET',
+            url: `https://schema.autobot.tf/getSku/fromName/${encodeURIComponent(schemaName)}`,
+            responseType: 'json', timeout: 10000,
+            onload: response => {
+                const data = response.response;
+                resolve(response.status === 200 && data?.success && /^\d+;\d+(?:;[^;]+)*$/.test(data.sku) && !data.sku.includes('null') ? data.sku : null);
+            },
+            onerror: () => resolve(null),
+            ontimeout: () => resolve(null),
+        }));
+    }
+
     static async getItemSkuFromAutobot(itemName) {
         return new Promise((resolve, reject) => {
             GM_xmlhttpRequest({
@@ -110,7 +127,12 @@ class DataManager {
 }
 
 class LinkGenerator {
-    static createManncoLink(itemName) {
+    static createManncoLink(itemName, baseName = null) {
+        if (baseName?.includes('Unusual ')) {
+            const plainName = baseName.slice(baseName.indexOf('Unusual ') + 'Unusual '.length);
+            if (itemName.endsWith(plainName)) itemName = itemName.slice(0, -plainName.length) + 'Unusual ' + plainName;
+        }
+        itemName = itemName.replace(/Strange\(e\)/g, 'Strange');
         const slug = itemName.normalize('NFKD')
             .replace(/[\u0300-\u036f]/g, '')
             .toLowerCase()
@@ -143,6 +165,54 @@ class LinkGenerator {
 }
 
 class UIController {
+    initUnusual() {
+        if (document.querySelector('#stn-unusual-marketplace')) return;
+        const backpack = Array.from(document.querySelectorAll('a[href]')).find(link => {
+            const url = new URL(link.href, window.location.href);
+            return (url.hostname === 'backpack.tf' || url.hostname.endsWith('.backpack.tf')) && /backpack|view on/i.test(link.textContent);
+        });
+        const target = backpack?.parentElement || document.querySelector('.px-3.px-sm-0');
+        if (!target) return;
+        const marketplace = this.createButton('Marketplace.tf', 'mp-tf-btn');
+        const mannco = this.createButton('Mannco.store', 'mannco-btn');
+        marketplace.id = 'stn-unusual-marketplace';
+        mannco.id = 'stn-unusual-mannco';
+        if (backpack) backpack.after(marketplace, mannco);
+        else target.append(marketplace, mannco);
+        let loading = false;
+        const setReady = (button, href) => {
+            if (href) button.href = href;
+            button.classList.remove('loading');
+            button.style.pointerEvents = 'auto';
+            button.title = href ? `View this item on ${button === marketplace ? 'Marketplace.tf' : 'Mannco.store'}` : 'Could not load the item link. Click to retry.';
+        };
+        const load = async () => {
+            if (loading) return;
+            loading = true;
+            try {
+                const sku = await ApiService.getMarketplaceSkuFromName(itemData.itemName);
+                if (!sku) throw new Error('Could not resolve the unusual item.');
+                setReady(marketplace, `https://marketplace.tf/items/tf2/${sku}`);
+                const baseSku = sku.split(';').filter(part => !/^u\d+$/.test(part)).join(';');
+                const [full, base] = await Promise.all([
+                    ApiService.getItemNameFromSKU(sku),
+                    ApiService.getItemNameFromSKU(baseSku),
+                ]);
+                if (!full?.name || !base?.name) throw new Error('Could not resolve the Mannco.store item.');
+                setReady(mannco, LinkGenerator.createManncoLink(full.name, base.name));
+            } catch (error) {
+                console.error(error);
+                for (const button of [marketplace, mannco]) if (!button.hasAttribute('href')) setReady(button, null);
+            } finally {
+                loading = false;
+            }
+        };
+        for (const button of [marketplace, mannco]) button.addEventListener('click', event => {
+            if (!button.hasAttribute('href')) { event.preventDefault(); load(); }
+        });
+        load();
+    }
+
     init() {
         this.target = document.querySelector('.px-3.px-sm-0');
         if (!this.target) {
@@ -233,6 +303,11 @@ class UIController {
 
 class App {
     async init() {
+        if (typeof itemData !== 'undefined' && itemData.itemName &&
+            (/\bUnusual\b/.test(itemData.itemName) || (typeof defCat !== 'undefined' && /unusual/i.test(defCat)))) {
+            new UIController().initUnusual();
+            return;
+        }
         if (typeof defCat === 'undefined' || defCat !== 'skins') {
             console.log('Not a skin item or defCat not available');
             return;
