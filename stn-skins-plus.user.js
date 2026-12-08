@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STN skins+
 // @namespace    eeek
-// @version      2.1.1
+// @version      2.1.2
 // @description  marketplace buttons for skins :p
 // @author       eeek
 // @updateURL    https://raw.githubusercontent.com/aryanbarik/stn-skins-plus/main/stn-skins-plus.user.js
@@ -110,6 +110,15 @@ class DataManager {
 }
 
 class LinkGenerator {
+    static createManncoLink(itemName) {
+        const slug = itemName.normalize('NFKD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+        return `https://mannco.store/item/440-${slug}`;
+    }
+
     static async createLinks(dataManager) {
         if (!dataManager.processed) {
             const success = await dataManager.initialize();
@@ -154,7 +163,7 @@ class UIController {
         const manncoButton = this.createButton('Mannco.store', 'mannco-btn', false);
         const steamButton = this.createButton('Steam', 'scm-btn', false);
 
-        manncoButton.href = 'https://mannco.store/tf2';
+        manncoButton.href = LinkGenerator.createManncoLink(itemData.itemName);
         steamButton.href = `https://steamcommunity.com/market/listings/440/${encodeURIComponent(itemData.itemName)}`;
 
         this.target.appendChild(marketplaceButton);

@@ -12,7 +12,7 @@ If the script opens as plain text, open the Tampermonkey dashboard, select **Uti
 
 ## Use
 
-Open a TF2 skin item page on STN Trading. Buttons beside the wishlist control open the item on Marketplace.tf, backpack.tf, and the Steam Community Market. The Mannco.store button opens its TF2 marketplace.
+Open a TF2 skin item page on STN Trading. Buttons beside the wishlist control open the item on Marketplace.tf, backpack.tf, Mannco.store, and the Steam Community Market. The Mannco.store link uses the item's full name, including quality and wear, to open its matching listing.
 
 Marketplace.tf and backpack.tf links load through schema.autobot.tf. Allow access to that domain if Tampermonkey asks. If a lookup fails, those buttons are removed; Steam and Mannco.store remain available.
 
