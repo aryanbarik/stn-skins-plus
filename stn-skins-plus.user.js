@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STN skins+
 // @namespace    eeek
-// @version      2.1.0
+// @version      2.1.1
 // @description  marketplace buttons for skins :p
 // @author       eeek
 // @match        https://stntrading.eu/item/tf2/*
@@ -149,12 +149,15 @@ class UIController {
 
         const marketplaceButton = this.createButton('Marketplace.tf', 'mp-tf-btn');
         const backpackButton = this.createButton('Backpack.tf', 'bp-tf-btn');
-        const steamButton = this.createButton('Steam', 'scm-btn');
+        const manncoButton = this.createButton('Mannco.store', 'mannco-btn', false);
+        const steamButton = this.createButton('Steam', 'scm-btn', false);
 
+        manncoButton.href = 'https://mannco.store/tf2';
         steamButton.href = `https://steamcommunity.com/market/listings/440/${encodeURIComponent(itemData.itemName)}`;
 
         this.target.appendChild(marketplaceButton);
         this.target.appendChild(backpackButton);
+        this.target.appendChild(manncoButton);
         this.target.appendChild(steamButton);
 
         const links = await LinkGenerator.createLinks(dataManager);
@@ -181,12 +184,13 @@ class UIController {
         }
     }
 
-    createButton(siteName, cssClass) {
+    createButton(siteName, cssClass, loading = true) {
         const button = document.createElement('a');
-        button.className = `btn addon-btn ${cssClass} ${(siteName !== 'Steam') ? 'loading' : ''}`;
+        button.className = `btn addon-btn ${cssClass} ${loading ? 'loading' : ''}`;
         button.target = `_blank`;
+        button.rel = 'noopener noreferrer';
         button.style.cursor = 'pointer';
-        button.style.pointerEvents = siteName !== 'Steam' ? 'none' : 'auto' ;
+        button.style.pointerEvents = loading ? 'none' : 'auto';
 
         const viewonContainer = document.createElement('div');
         const [viewOn, siteNameEl] = [document.createElement('div'), document.createElement('div')];
