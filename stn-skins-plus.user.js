@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STN skins+
 // @namespace    eeek
-// @version      2.2.0
+// @version      2.2.1
 // @description  Marketplace buttons for TF2 skins and unusuals
 // @author       eeek
 // @updateURL    https://raw.githubusercontent.com/aryanbarik/stn-skins-plus/main/stn-skins-plus.user.js
@@ -345,6 +345,13 @@ GM_addStyle(`
         padding: 6px 9px;
         border: 2px solid #777;
         text-decoration: none;
+        cursor: pointer !important;
+    }
+
+    /* The anchor owns the entire hit area, including both lines of its label. */
+    .addon-btn * {
+        pointer-events: none;
+        cursor: inherit !important;
     }
 
     .addon-btn:hover {
