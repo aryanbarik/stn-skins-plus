@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STN skins+
 // @namespace    eeek
-// @version      2.2.1
+// @version      2.2.2
 // @description  Marketplace buttons for TF2 skins and unusuals
 // @author       eeek
 // @updateURL    https://raw.githubusercontent.com/aryanbarik/stn-skins-plus/main/stn-skins-plus.user.js
@@ -274,6 +274,7 @@ class UIController {
         button.style.pointerEvents = loading ? 'none' : 'auto';
 
         const viewonContainer = document.createElement('div');
+        viewonContainer.className = 'stn-market-button-label';
         const [viewOn, siteNameEl] = [document.createElement('div'), document.createElement('div')];
 
         viewonContainer.append(viewOn, siteNameEl);
@@ -331,19 +332,26 @@ if (document.readyState === 'loading') {
 
 GM_addStyle(`
     .addon-btn {
-        border-left: 1px solid #777;
-        border-right: 1px solid #777;
-        border-radius: 0;
-        text-align: start;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        flex: 0 0 164px !important;
+        width: 164px !important;
+        min-width: 164px !important;
+        height: 54px !important;
+        min-height: 54px !important;
+        max-height: 54px !important;
+        padding: 7px 12px !important;
+        margin: 0 !important;
+        vertical-align: middle !important;
+        border-radius: 4px;
+        text-align: left;
         background-color: #373737;
         border-color: #494949;
         border-style: solid;
         border-width: 1px;
-        display: -webkit-inline-box;
-        display: -ms-inline-flexbox;
-        display: inline-flex;
-        padding: 6px 9px;
-        border: 2px solid #777;
+        border: 2px solid #777 !important;
         text-decoration: none;
         cursor: pointer !important;
     }
@@ -376,25 +384,33 @@ GM_addStyle(`
         }
     }
 
-    .scm-btn {
-        border-left: 1px solid #777;
-        border-radius: 0 10px 10px 0;
+    .addon-btn .stn-market-button-label {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        gap: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        pointer-events: none;
     }
 
-    .view-on-container {
-        margin-top: 4px;
-        padding-left: 8px;
-    }
-
-    .view-on {
+    .addon-btn .view-on {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
         color: #93d2ff;
-        font-size: 12px;
-        line-height: 1em;
+        font-size: 12px !important;
+        line-height: 14px !important;
+        white-space: nowrap !important;
     }
 
-    .site-name {
+    .addon-btn .site-name {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
         color: #eaeaea;
-        font-size: 20px;
-        line-height: 1em;
+        font-size: 18px !important;
+        line-height: 22px !important;
+        white-space: nowrap !important;
     }
 `);
