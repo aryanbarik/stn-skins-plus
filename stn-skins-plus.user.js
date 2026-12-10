@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STN skins+
 // @namespace    eeek
-// @version      2.2.3
+// @version      2.2.4
 // @description  Marketplace buttons for TF2 skins and unusuals
 // @author       eeek
 // @updateURL    https://raw.githubusercontent.com/aryanbarik/stn-skins-plus/main/stn-skins-plus.user.js
@@ -352,6 +352,7 @@ GM_addStyle(`
         margin-top: 4px;
     }
     .stn-market-buttons > .stn-market-button {
+        font-family: inherit;
         position: relative;
         z-index: 1;
         box-sizing: border-box;
@@ -404,13 +405,19 @@ GM_addStyle(`
     }
     .stn-market-button-caption {
         color: #93d2ff;
-        font: 12px/14px sans-serif;
+        font-family: inherit;
+        font-size: 12px;
+        line-height: 14px;
+        font-weight: 400;
         margin: 0;
         padding: 0;
     }
     .stn-market-button-name {
         color: #eaeaea;
-        font: 20px/22px sans-serif;
+        font-family: inherit;
+        font-size: 20px;
+        line-height: 22px;
+        font-weight: 400;
         overflow-wrap: anywhere;
         margin: 0;
         padding: 0;
