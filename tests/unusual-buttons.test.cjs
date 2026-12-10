@@ -20,8 +20,8 @@ test('unusual SKU lookup removes the STN Unusual prefix and retains the effect',
 
 test('buttons sit immediately after the native backpack button and resolve exact item URLs', async () => {
     let inserted;
-    const backpack = {href:'https://backpack.tf/stats/Unusual/Team%20Captain/Tradable/Craftable/13', textContent:'View on backpack.tf', parentElement:{}, after(...buttons){inserted = buttons;}};
-    const ctx = context({itemData:{itemName:'Unusual Burning Flames Team Captain'}, document:{querySelector:()=>null, querySelectorAll:()=>[backpack]}});
+    const backpack = {href:'https://backpack.tf/stats/Unusual/Team%20Captain/Tradable/Craftable/13', textContent:'View on backpack.tf', parentElement:{}, after(group){inserted = group.children;}};
+    const ctx = context({itemData:{itemName:'Unusual Burning Flames Team Captain'}, document:{querySelector:()=>null, querySelectorAll:()=>[backpack], createElement:()=>({children:[], append(...children){this.children.push(...children);}})}});
     ctx.api.getMarketplaceSkuFromName = async () => '378;5;u13';
     ctx.api.getItemNameFromSKU = async sku => ({name:sku.includes('u13') ? 'Burning Flames Team Captain' : 'Unusual Team Captain'});
     const ui = new ctx.ui();
@@ -40,4 +40,33 @@ test('unusual painted weapons use the unusual route as well', async () => {
     ctx.ui.prototype.initUnusual = () => {unusual = true;};
     await new ctx.app().init();
     assert.ok(unusual);
+});
+
+
+test('skin buttons keep Steam and Mannco links in one wrapping group even when schema fails', async () => {
+    class Element {
+        constructor(tag) {this.tagName=tag; this.children=[]; this.style={}; this.classList={remove(){}};}
+        append(...children) {this.children.push(...children);}
+        appendChild(child) {this.children.push(child);}
+        remove() {this.removed=true;}
+    }
+    const ctx = context({itemData:{itemName:'Strange Army Guns War Paint (Factory New)'}, document:{createElement:tag=>new Element(tag)}});
+    ctx.links.createLinks = async () => null;
+    const ui = new ctx.ui();
+    ui.target = new Element('div');
+    await ui.createButtonsAsync();
+    assert.equal(ui.target.children.length, 1);
+    const group = ui.target.children[0];
+    assert.equal(group.className, 'stn-market-buttons stn-market-buttons-row');
+    const [marketplace, backpack, mannco, steam] = group.children;
+    assert.equal(steam.href, 'https://steamcommunity.com/market/listings/440/Strange%20Army%20Guns%20War%20Paint%20(Factory%20New)');
+    assert.equal(mannco.href, 'https://mannco.store/item/440-strange-army-guns-war-paint-factory-new');
+    for (const button of [mannco, steam]) {
+        assert.equal(button.tagName, 'a');
+        assert.equal(button.style.pointerEvents, 'auto');
+        assert.equal(button.style.cursor, 'pointer');
+        assert.ok(!button.className.split(' ').includes('btn'));
+        assert.ok(!button.removed);
+    }
+    assert.ok(marketplace.removed && backpack.removed);
 });

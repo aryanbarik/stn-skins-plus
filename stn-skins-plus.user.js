@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         STN skins+
 // @namespace    eeek
-// @version      2.2.2
+// @version      2.2.3
 // @description  Marketplace buttons for TF2 skins and unusuals
 // @author       eeek
 // @updateURL    https://raw.githubusercontent.com/aryanbarik/stn-skins-plus/main/stn-skins-plus.user.js
@@ -177,8 +177,11 @@ class UIController {
         const mannco = this.createButton('Mannco.store', 'mannco-btn');
         marketplace.id = 'stn-unusual-marketplace';
         mannco.id = 'stn-unusual-mannco';
-        if (backpack) backpack.after(marketplace, mannco);
-        else target.append(marketplace, mannco);
+        const group = document.createElement('div');
+        group.className = 'stn-market-buttons';
+        group.append(marketplace, mannco);
+        if (backpack) backpack.after(group);
+        else target.append(group);
         let loading = false;
         const setReady = (button, href) => {
             if (href) button.href = href;
@@ -236,10 +239,10 @@ class UIController {
         manncoButton.href = LinkGenerator.createManncoLink(itemData.itemName);
         steamButton.href = `https://steamcommunity.com/market/listings/440/${encodeURIComponent(itemData.itemName)}`;
 
-        this.target.appendChild(marketplaceButton);
-        this.target.appendChild(backpackButton);
-        this.target.appendChild(manncoButton);
-        this.target.appendChild(steamButton);
+        const group = document.createElement('div');
+        group.className = 'stn-market-buttons stn-market-buttons-row';
+        group.append(marketplaceButton, backpackButton, manncoButton, steamButton);
+        this.target.appendChild(group);
 
         const links = await LinkGenerator.createLinks(dataManager);
 
@@ -267,7 +270,7 @@ class UIController {
 
     createButton(siteName, cssClass, loading = true) {
         const button = document.createElement('a');
-        button.className = `btn addon-btn ${cssClass} ${loading ? 'loading' : ''}`;
+        button.className = `stn-market-button ${cssClass} ${loading ? 'loading' : ''}`;
         button.target = `_blank`;
         button.rel = 'noopener noreferrer';
         button.style.cursor = 'pointer';
@@ -279,8 +282,8 @@ class UIController {
 
         viewonContainer.append(viewOn, siteNameEl);
         viewOn.innerText = 'View on';
-        viewOn.className = 'view-on';
-        siteNameEl.className = 'site-name';
+        viewOn.className = 'stn-market-button-caption';
+        siteNameEl.className = 'stn-market-button-name';
         siteNameEl.innerText = siteName;
 
         button.append(viewonContainer);
@@ -291,6 +294,7 @@ class UIController {
         const fwBtn = this.target.querySelector('#wishlist_add');
         const unfwBtn = this.target.querySelector('#wishlist_remove');
 
+        if (!fwBtn || !unfwBtn) return;
         const fwIcon = fwBtn.querySelector('i');
         const unfwIcon = unfwBtn.querySelector('i');
 
@@ -331,86 +335,84 @@ if (document.readyState === 'loading') {
 }
 
 GM_addStyle(`
-    .addon-btn {
-        box-sizing: border-box !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        flex: 0 0 164px !important;
-        width: 164px !important;
-        min-width: 164px !important;
-        height: 54px !important;
-        min-height: 54px !important;
-        max-height: 54px !important;
-        padding: 7px 12px !important;
-        margin: 0 !important;
-        vertical-align: middle !important;
-        border-radius: 4px;
-        text-align: left;
-        background-color: #373737;
-        border-color: #494949;
-        border-style: solid;
-        border-width: 1px;
-        border: 2px solid #777 !important;
-        text-decoration: none;
-        cursor: pointer !important;
+    .stn-market-buttons {
+        position: relative;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 4px;
+        max-width: 100%;
+        min-width: 0;
+        vertical-align: middle;
+        isolation: isolate;
     }
-
-    /* The anchor owns the entire hit area, including both lines of its label. */
-    .addon-btn * {
-        pointer-events: none;
+    .stn-market-buttons-row {
+        display: flex;
+        width: 100%;
+        margin-top: 4px;
+    }
+    .stn-market-buttons > .stn-market-button {
+        position: relative;
+        z-index: 1;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        flex: 0 1 auto;
+        max-width: 100%;
+        min-width: 0;
+        padding: 6px 9px;
+        margin: 0;
+        border: 2px solid #777;
+        border-radius: 4px;
+        background: #373737;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .stn-market-button::before, .stn-market-button::after {
+        content: none !important;
+        pointer-events: none !important;
+    }
+    .stn-market-button * {
+        pointer-events: none !important;
         cursor: inherit !important;
     }
-
-    .addon-btn:hover {
-        background-color: #666;
+    .stn-market-buttons > .stn-market-button:hover {
+        background: #666;
         border-color: white;
         text-decoration: none;
     }
-
-    .loading {
-        animation: loading 3s ease-in-out infinite;
+    .stn-market-button:focus-visible {
+        outline: 2px solid #93d2ff;
+        outline-offset: 2px;
+    }
+    .stn-market-button.loading {
+        animation: stn-market-loading 3s ease-in-out infinite;
         background: linear-gradient(90deg, #373737, #666, #373737);
-        filter: brightness(.8);
         background-size: 200% 100%;
     }
-
-    @keyframes loading {
-        0% {
-            background-position: 200% 0;
-        }
-        100% {
-            background-position: 0% 0;
-        }
+    @keyframes stn-market-loading {
+        from { background-position: 200% 0; }
+        to { background-position: 0% 0; }
     }
-
-    .addon-btn .stn-market-button-label {
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: center !important;
-        gap: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        pointer-events: none;
+    .stn-market-button-label {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
     }
-
-    .addon-btn .view-on {
-        display: block !important;
-        margin: 0 !important;
-        padding: 0 !important;
+    .stn-market-button-caption {
         color: #93d2ff;
-        font-size: 12px !important;
-        line-height: 14px !important;
-        white-space: nowrap !important;
+        font: 12px/14px sans-serif;
+        margin: 0;
+        padding: 0;
     }
-
-    .addon-btn .site-name {
-        display: block !important;
-        margin: 0 !important;
-        padding: 0 !important;
+    .stn-market-button-name {
         color: #eaeaea;
-        font-size: 18px !important;
-        line-height: 22px !important;
-        white-space: nowrap !important;
+        font: 20px/22px sans-serif;
+        overflow-wrap: anywhere;
+        margin: 0;
+        padding: 0;
     }
 `);
